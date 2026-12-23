@@ -20,6 +20,8 @@ const person = {
 };
 const number = new Intl.NumberFormat(lang === "pt" ? "pt-BR" : "en");
 const nav = ["work", "atlantic", "path", "contact"] as const;
+const andres = "Andres Arias de Carvalho";
+const [noteStart, noteEnd] = t(copy.compress.note).split(andres);
 ---
 <!doctype html>
 <html lang={lang === "pt" ? "pt-BR" : "en"}>
@@ -111,7 +113,7 @@ const nav = ["work", "atlantic", "path", "contact"] as const;
               </tbody>
             </table>
             <div>
-              <p class="small" data-note>{t(copy.compress.note)}</p>
+              <p class="small" data-note>{noteStart}<a href={links.andres}>{andres}</a>{noteEnd}</p>
               <a class="link" href={links.dory}>{t(copy.compress.link)}</a>
             </div>
           </div>
@@ -121,7 +123,7 @@ const nav = ["work", "atlantic", "path", "contact"] as const;
 
       <div class="cot__full">
         <p class="cot__how">{t(copy.compress.how)}</p>
-        <p class="cot__note">{t(copy.compress.text)} <span data-note-extra>{t(copy.compress.note)}</span></p>
+        <p class="cot__note">{t(copy.compress.text)} <span data-note-extra>{noteStart}<a href={links.andres}>{andres}</a>{noteEnd}</span></p>
         {traces.map((trace, i) => (
           <details data-full hidden={i > 0}>
             <summary>{t(copy.compress.read)}: {t(trace.name)}</summary>

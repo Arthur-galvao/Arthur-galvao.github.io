@@ -18,6 +18,7 @@ export const links = {
   huggingface: "https://huggingface.co/uno-neon",
   x: "https://x.com/mano_galva",
   orcid: "https://orcid.org/0009-0001-8847-5849",
+  andres: "https://github.com/XPXXP123",
   dory: "https://github.com/Arthur-galvao/experimentos-llm-local",
   paper: "https://doi.org/10.5281/zenodo.23933335",
   atlantic: "https://atlantic.sh",
@@ -190,8 +191,8 @@ export const copy = {
     base: { pt: "Original", en: "Original" },
     ours: { pt: "Comprimido", en: "Compressed" },
     note: {
-      pt: "HumanEval+ com 164 problemas e MBPP+ com 378. Trabalho com um colaborador, artigo em preparação.",
-      en: "HumanEval+ has 164 problems and MBPP+ has 378. Done with one collaborator, paper in preparation.",
+      pt: "HumanEval+ com 164 problemas e MBPP+ com 378. Trabalho com Andres Arias de Carvalho, artigo em preparação.",
+      en: "HumanEval+ has 164 problems and MBPP+ has 378. Done with Andres Arias de Carvalho, paper in preparation.",
     },
     link: { pt: "Código e experimentos", en: "Code and experiments" },
   },
