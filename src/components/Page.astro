@@ -1,0 +1,187 @@
+---
+import "@fontsource-variable/archivo/wdth.css";
+import "../styles/global.css";
+import font from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
+import { copy, headline, links, path, projects, type Lang } from "../content";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = (text: Record<Lang, string>) => text[lang];
+const home = lang === "pt" ? "/" : "/en/";
+const other = lang === "pt" ? "/en/" : "/";
+const url = new URL(home, Astro.site).href;
+const image = new URL("/og.png", Astro.site).href;
+const person = {
+  "@context": "https://schema.org", "@type": "Person", name: "Arthur Galvão", url,
+  affiliation: { "@type": "CollegeOrUniversity", name: "Fatec Rubens Lara" },
+  memberOf: { "@type": "Organization", name: "Atlantic", url: links.atlantic },
+  sameAs: [links.github, links.huggingface, links.x, links.orcid],
+};
+const nav = ["work", "atlantic", "path", "contact"] as const;
+---
+<!doctype html>
+<html lang={lang === "pt" ? "pt-BR" : "en"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{t(copy.title)}</title>
+    <meta name="description" content={t(copy.description)} />
+    <meta name="theme-color" content="#0a0807" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="canonical" href={url} />
+    <link rel="alternate" hreflang="pt-BR" href={new URL("/", Astro.site).href} />
+    <link rel="alternate" hreflang="en" href={new URL("/en/", Astro.site).href} />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={t(copy.title)} />
+    <meta property="og:description" content={t(copy.description)} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{t(copy.skip)}</a>
+    <canvas id="hole" aria-hidden="true"></canvas>
+
+    <header class="top">
+      <a class="name" href={home}>Arthur Galvão</a>
+      <a class="lang" href={other} hreflang={lang === "pt" ? "en" : "pt-BR"} lang={lang === "pt" ? "en" : "pt-BR"} data-lang-switch>
+        {lang === "pt" ? "English" : "Português"}
+      </a>
+    </header>
+    <nav class="menu" aria-label={t(copy.menu)} data-menu>
+      <span class="menu__light" data-light aria-hidden="true"></span>
+      {nav.map((id) => <a href={`#${id}`}>{t(copy.nav[id])}</a>)}
+    </nav>
+
+    <main id="main">
+      <section class="hero" data-hole="hero">
+        <h1 data-headline aria-label={headline[lang].flat().map((part) => part.word).join(" ")}>
+          {headline[lang].map((line) => (
+            <span class="line" data-line aria-hidden="true">
+              {line.map((part) => (
+                <span class="word">{[...part.word].map((letter) => (
+                  <span data-wdth={part.width} style={`font-stretch:${part.width}%`}>{letter}</span>
+                ))}</span>
+              ))}
+            </span>
+          ))}
+        </h1>
+        <div class="hero__side">
+          <p>{t(copy.hero.text)}</p>
+          <div class="actions">
+            <a class="button" href="#work">{t(copy.hero.cta)}</a>
+            <a class="link" href={links.github}>GitHub</a>
+          </div>
+          <p class="hint"><span class="hint__mouse">{t(copy.hero.hintMouse)}</span><span class="hint__touch">{t(copy.hero.hintTouch)}</span></p>
+        </div>
+      </section>
+
+      <section class="compress" data-hole="compress" data-tokens data-state="loose">
+        <canvas aria-hidden="true"></canvas>
+        <div class="compress__copy">
+          <h2>{t(copy.compress.title)}</h2>
+          <p>{t(copy.compress.text)}</p>
+        </div>
+        <div class="compress__field" data-field></div>
+        <div class="compress__foot">
+          <div>
+            <button class="button" type="button" data-compress>
+              <span class="swap"><span class="swap__a">{t(copy.compress.press)}</span><span class="swap__b" aria-hidden="true">{t(copy.compress.undo)}</span></span>
+            </button>
+            <p class="small">{t(copy.compress.scale)}</p>
+          </div>
+          <table>
+            <caption>{t(copy.compress.table)}</caption>
+            <thead><tr><td></td><th scope="col">{t(copy.compress.base)}</th><th scope="col">{t(copy.compress.ours)}</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">HumanEval+</th><td>{lang === "pt" ? "90,2%" : "90.2%"}</td><td>{lang === "pt" ? "91,5%" : "91.5%"}</td></tr>
+              <tr><th scope="row">MBPP+</th><td>{lang === "pt" ? "78,6%" : "78.6%"}</td><td>{lang === "pt" ? "78,6%" : "78.6%"}</td></tr>
+            </tbody>
+          </table>
+          <div>
+            <p class="small">{t(copy.compress.note)}</p>
+            <a class="link" href={links.dory}>{t(copy.compress.link)}</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="work" id="work" data-hole="work" data-work>
+        <h2>{t(copy.work.title)}</h2>
+        <div class="work__grid">
+          <ol>
+            {projects.map((project) => (
+              <li data-project>
+                <h3><a href={project.live ?? project.href}>{project.title}</a></h3>
+                <p class="tag">{t(project.tag)}</p>
+                {project.image && <img class="inline" src={project.image.src} alt={t(project.image.alt)} loading="lazy" width="1600" height="1000" />}
+                <p>{t(project.text)}</p>
+                <p class="links">
+                  {project.live && <a class="link" href={project.live}>{t(copy.work.live)}<span class="sr">: {project.title}</span></a>}
+                  <a class="link" href={project.href}>{t(copy.work.code)}<span class="sr">: {project.title}</span></a>
+                </p>
+              </li>
+            ))}
+          </ol>
+          <div class="stage" aria-hidden="true">
+            {projects.map((project) => (
+              <div class="panel" data-panel>
+                {project.image
+                  ? <img src={project.image.src} alt="" loading="lazy" width="1600" height="1000" />
+                  : <div class="panel__figure"><strong>{t(project.figure?.value ?? { pt: project.title, en: project.title })}</strong><span>{project.figure ? t(project.figure.label) : t(project.tag)}</span></div>}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="atlantic" id="atlantic" data-hole="off" data-water>
+        <div class="atlantic__copy">
+          <h2>{copy.atlantic.title}</h2>
+          <div>
+            <p class="lead">{t(copy.atlantic.lead)}</p>
+            <p>{t(copy.atlantic.text)}</p>
+            <div class="actions">
+              <a class="button" href={links.atlantic}>{t(copy.atlantic.visit)}</a>
+              <a class="link" href={links.sparks}>{t(copy.atlantic.sparks)}</a>
+              <a class="link" href={links.manifesto}>{t(copy.atlantic.manifesto)}</a>
+            </div>
+          </div>
+        </div>
+        <div class="atlantic__water"><canvas aria-hidden="true"></canvas></div>
+      </section>
+
+      <section class="path" id="path" data-hole="off">
+        <h2>{t(copy.path.title)}</h2>
+        <ul>
+          {path.map((step) => (
+            <li>
+              <span class="year">{step.year}</span>
+              <div>
+                <h3>{t(step.title)}</h3>
+                <p>{t(step.text)}</p>
+                {step.href && <a class="link" href={step.href}>{t(step.link!)}</a>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="contact" id="contact" data-hole="end">
+        <div>
+          <h2>{t(copy.contact.title)}</h2>
+          <p>{t(copy.contact.text)}</p>
+          <div class="actions">
+            <a class="button" href={links.x}>{t(copy.contact.x)}</a>
+            <a class="link" href={links.github}>GitHub</a>
+            <a class="link" href={links.huggingface}>Hugging Face</a>
+            <a class="link" href={links.orcid}>ORCID</a>
+          </div>
+        </div>
+        <footer><span>Arthur Galvão, 2026</span><a class="link" href={links.source}>{t(copy.footer)}</a></footer>
+      </section>
+    </main>
+    <script>import "../scripts/main";</script>
+  </body>
+</html>
