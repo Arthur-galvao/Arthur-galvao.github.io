@@ -238,11 +238,12 @@ export function startHole(canvas: HTMLCanvasElement): void {
     const target = poseAt(scrollY + height / 2);
     const busy = now - lastInput < 1400 || holding || rings.length > 0 || Math.abs(pose.dist - target.dist) > 0.05;
     const gap = now - previous;
-    if (calm ? !dirty && Math.abs(pose.light - target.light) < 0.002 : gap < (busy ? 15 : 31)) return;
+    if (calm ? !dirty && Math.abs(pose.light - (target.light < 1 ? target.light * 0.5 : 1)) < 0.002 : gap < (busy ? 15 : 31)) return;
     previous = now;
     const dt = Math.min(gap, 100) / 1000;
     if (calm) {
-      const light = target.light;
+      // The still camera keeps the hero framing, so the disk sits closer to later copy: dim it more there.
+      const light = target.light < 1 ? target.light * 0.5 : 1;
       Object.assign(pose, stops[0]!.pose, { light });
       if (dirty) {
         dirty = false;
