@@ -5,8 +5,8 @@ export const smooth = (t: number) => { const x = clamp(t, 0, 1); return x * x * 
 export const damp = (from: number, to: number, speed: number, dt: number) => mix(from, to, 1 - Math.exp(-speed * dt));
 export const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/** Runs `frame` on every animation frame, but only while `element` is on screen. */
-export function whileVisible(element: Element, frame: (dt: number, now: number) => void): void {
+/** Runs `frame` on every animation frame, but only while `element` is on screen; `left` runs when it goes away. */
+export function whileVisible(element: Element, frame: (dt: number, now: number) => void, left?: () => void): void {
   let id = 0;
   let previous = 0;
   const tick = (now: number) => {
@@ -18,6 +18,6 @@ export function whileVisible(element: Element, frame: (dt: number, now: number) 
   };
   new IntersectionObserver(([entry]) => {
     cancelAnimationFrame(id);
-    if (entry!.isIntersecting) { previous = performance.now(); id = requestAnimationFrame(tick); }
+    if (entry!.isIntersecting) { previous = performance.now(); id = requestAnimationFrame(tick); } else left?.();
   }).observe(element);
 }

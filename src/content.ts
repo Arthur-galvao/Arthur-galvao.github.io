@@ -178,10 +178,14 @@ export const copy = {
     },
     press: { pt: "Comprimir", en: "Compress" },
     undo: { pt: "Soltar de volta", en: "Let it back out" },
-    scale: {
-      pt: "Em escala: 240 marcas para o modelo original, 100 para o comprimido.",
-      en: "To scale: 240 marks for the original model, 100 for the compressed one.",
+    before: { pt: "tokens, Dory original pensando", en: "tokens, original Dory thinking" },
+    after: { pt: "tokens, Dory comprimido", en: "tokens, compressed Dory" },
+    how: {
+      pt: "Raciocínios reais, gerados no meu PC com o modelo em 5 bits e a mesma semente nos dois. Escolhi três de 12 pares, e a compressão varia bastante de um para outro. Na média dos testes, ela é de 4,5 vezes sem a trava, com 86% de acerto no HumanEval+, e de 2,5 vezes com a trava, com 91,5%.",
+      en: "Real traces, generated on my PC with a 5-bit model and the same seed for both. I picked three of 12 pairs, and compression varies a lot between them. Across the benchmark it averages 4.5 times without the guard, at 86% on HumanEval+, and 2.5 times with the guard, at 91.5%.",
     },
+    examples: { pt: "Escolha o exemplo", en: "Pick an example" },
+    read: { pt: "Ler os dois raciocínios inteiros", en: "Read both full traces" },
     table: { pt: "Problemas resolvidos", en: "Problems solved" },
     base: { pt: "Original", en: "Original" },
     ours: { pt: "Comprimido", en: "Compressed" },

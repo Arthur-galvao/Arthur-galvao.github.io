@@ -7,24 +7,29 @@ interface Pose {
 }
 const WIDE: Record<string, Pose> = {
   hero: { x: 0.34, y: 0.17, inc: 0.135, dist: 27, roll: -0.21, light: 1 },
-  compress: { x: 0.56, y: 0.04, inc: 0.62, dist: 36, roll: -0.5, light: 0.3 },
-  work: { x: 0.1, y: 0.1, inc: 1.3, dist: 30, roll: -1.1, light: 0.085 },
+  compress: { x: 0.6, y: 0.1, inc: 0.3, dist: 37, roll: -0.42, light: 0.8 },
+  work: { x: 0.29, y: 0.13, inc: 0.4, dist: 46, roll: -0.16, light: 0.75 },
   off: { x: 0.1, y: 0.7, inc: 0.9, dist: 40, roll: -0.8, light: 0 },
+  dive: { x: 0, y: 0, inc: 0.07, dist: 15.5, roll: 0.75, light: 1 },
   end: { x: 0.04, y: 0.25, inc: 0.09, dist: 27, roll: 0.12, light: 1 },
 };
 const TALL: Record<string, Pose> = {
   ...WIDE,
   hero: { x: 0.06, y: 0.42, inc: 0.17, dist: 27, roll: -0.35, light: 1 },
-  compress: { x: 0.42, y: -0.1, inc: 0.62, dist: 40, roll: -0.5, light: 0.15 },
+  compress: { x: 0.3, y: -0.5, inc: 0.3, dist: 36, roll: -0.42, light: 0.42 },
+  work: { x: 0, y: 0.5, inc: 0.62, dist: 50, roll: -0.16, light: 0.8 },
   end: { x: 0, y: 0.42, inc: 0.1, dist: 27, roll: 0.2, light: 1 },
 };
 const KEYS = ["x", "y", "inc", "dist", "roll", "light"] as const;
 /** Where the hole is on screen right now, so other scenes can fall into it. */
-export const holeAt = { x: 0, y: 0 };
+export const holeAt = { x: 0, y: 0, inc: 0.27, roll: -0.16, shadow: 80 };
+/** What the scroll scenes ask of the hole: how hard it feeds in each one, and how close the camera leans in. */
+export const drive = { plunge: 0, cot: 0, orbit: 0, zoom: 0 };
 const INNER = 3;
 const OUTER = 13;
 
-export function startHole(canvas: HTMLCanvasElement): void {
+/** Returns false when this browser cannot draw it and the still picture stays. */
+export function startHole(canvas: HTMLCanvasElement): boolean {
   const context = canvas.getContext("webgl2", {
     alpha: false, antialias: false, depth: false, powerPreference: "high-performance",
     // Software rendering would crawl: those machines get the still instead.
@@ -34,7 +39,7 @@ export function startHole(canvas: HTMLCanvasElement): void {
     // The still picture has the hole here; falling marks need somewhere to go.
     holeAt.x = innerWidth * 0.85;
     holeAt.y = innerHeight * 0.4;
-    return;
+    return false;
   }
   canvas.addEventListener("webglcontextlost", () => { delete document.documentElement.dataset.live; });
   const gl = context;
@@ -121,6 +126,8 @@ export function startHole(canvas: HTMLCanvasElement): void {
   let holding = false;
   let feed = 0;
   let phase = 0.2;
+  let spin = 0;
+  let lastScroll = scrollY;
   let lastInput = 0;
   const rings: { r: number; power: number }[] = [];
   const awake = () => { lastInput = performance.now(); };
@@ -175,6 +182,9 @@ export function startHole(canvas: HTMLCanvasElement): void {
     const span = Math.min(h, w * 0.95);
     holeAt.x = width / 2 + (pose.x * span * width) / w;
     holeAt.y = height / 2 - (pose.y * span * width) / w;
+    holeAt.inc = pose.inc;
+    holeAt.roll = pose.roll;
+    holeAt.shadow = (2.6 / pose.dist) * 1.62 * span * (width / w);
     const pass = (program: typeof trace, frame: WebGLFramebuffer | null, pw: number, ph: number) => {
       gl.useProgram(program.program);
       gl.bindFramebuffer(gl.FRAMEBUFFER, frame);
@@ -253,7 +263,12 @@ export function startHole(canvas: HTMLCanvasElement): void {
       return;
     }
     const was = pose.x + pose.y + pose.roll + pose.inc + pose.dist * 0.05;
-    for (const key of KEYS) pose[key] = damp(pose[key], target[key], key === "light" ? 7 : 4.2, dt);
+    // The disk turns with the page: scrolling down feeds it, scrolling up winds it back.
+    const moved = scrollY - lastScroll;
+    lastScroll = scrollY;
+    spin = damp(spin, clamp(moved / Math.max(dt, 0.004), -6000, 6000), 6, dt);
+    const lean = { ...target, dist: target.dist * (1 - drive.zoom), roll: target.roll + spin * 0.00004 };
+    for (const key of KEYS) pose[key] = damp(pose[key], lean[key], key === "light" ? 7 : 5, dt);
     if (pose.light < 0.004 && target.light === 0) { if (canvas.style.visibility !== "hidden") canvas.style.visibility = "hidden"; return; }
     if (canvas.style.visibility) canvas.style.visibility = "";
 
@@ -263,8 +278,9 @@ export function startHole(canvas: HTMLCanvasElement): void {
     pointer.x = damp(pointer.x, pointer.tx, 14, dt);
     pointer.y = damp(pointer.y, pointer.ty, 14, dt);
     pointer.lens = damp(pointer.lens, pointer.inside ? (holding ? 2.4 : 1) : 0, 6, dt);
-    feed = damp(feed, holding ? 1 : 0, holding ? 1.6 : 3.2, dt);
-    phase += dt * (0.035 + feed * 0.09);
+    const hunger = Math.max(holding ? 1 : 0, drive.plunge, drive.cot, drive.orbit);
+    feed = damp(feed, hunger, holding ? 1.6 : 3.2, dt);
+    phase = (phase + dt * (0.035 + feed * 0.09 + spin * 0.00009) + 1) % 1;
     for (const ring of rings) ring.r -= dt * (5 + 42 / Math.max(ring.r, INNER));
     while (rings.length && rings.at(-1)!.r < INNER - 0.6) rings.pop();
     draw();
@@ -286,4 +302,5 @@ export function startHole(canvas: HTMLCanvasElement): void {
     }
   };
   requestAnimationFrame(loop);
+  return true;
 }

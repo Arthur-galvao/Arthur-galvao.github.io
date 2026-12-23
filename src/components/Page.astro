@@ -3,6 +3,7 @@ import "@fontsource-variable/archivo/wdth.css";
 import "../styles/global.css";
 import font from "@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url";
 import { copy, headline, links, path, projects, type Lang } from "../content";
+import traces from "../traces.json";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -17,6 +18,7 @@ const person = {
   memberOf: { "@type": "Organization", name: "Atlantic", url: links.atlantic },
   sameAs: [links.github, links.huggingface, links.x, links.orcid],
 };
+const number = new Intl.NumberFormat(lang === "pt" ? "pt-BR" : "en");
 const nav = ["work", "atlantic", "path", "contact"] as const;
 ---
 <!doctype html>
@@ -38,6 +40,7 @@ const nav = ["work", "atlantic", "path", "contact"] as const;
     <meta property="og:url" content={url} />
     <meta property="og:image" content={image} />
     <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.dataset.motion = "";</script>
     <script is:inline type="application/ld+json" set:html={JSON.stringify(person)} />
   </head>
   <body>
@@ -56,7 +59,8 @@ const nav = ["work", "atlantic", "path", "contact"] as const;
     </nav>
 
     <main id="main">
-      <section class="hero" data-hole="hero">
+      <section class="hero" data-hole="hero" data-hero>
+        <div class="hero__pin" data-pin>
         <h1 data-headline aria-label={headline[lang].flat().map((part) => part.word).join(" ")}>
           {headline[lang].map((line) => (
             <span class="line" data-line aria-hidden="true">
@@ -68,7 +72,7 @@ const nav = ["work", "atlantic", "path", "contact"] as const;
             </span>
           ))}
         </h1>
-        <div class="hero__side">
+        <div class="hero__side" data-side>
           <p>{t(copy.hero.text)}</p>
           <div class="actions">
             <a class="button" href="#work">{t(copy.hero.cta)}</a>
@@ -76,38 +80,62 @@ const nav = ["work", "atlantic", "path", "contact"] as const;
           </div>
           <p class="hint"><span class="hint__mouse">{t(copy.hero.hintMouse)}</span><span class="hint__touch">{t(copy.hero.hintTouch)}</span></p>
         </div>
+        </div>
       </section>
 
-      <section class="compress" data-hole="compress" data-tokens data-state="loose">
-        <canvas aria-hidden="true"></canvas>
-        <div class="compress__copy">
+      <section class="cot" data-hole="compress" data-cot data-state="loose">
+        <div class="cot__pin" data-pin>
+          <canvas data-ink aria-hidden="true"></canvas>
           <h2>{t(copy.compress.title)}</h2>
-          <p>{t(copy.compress.text)}</p>
-        </div>
-        <div class="compress__field" data-field></div>
-        <div class="compress__foot">
-          <div>
+          <div class="cot__bar">
+            <p class="cot__count" aria-hidden="true">
+              <strong data-count>{number.format(traces[0]!.base.tokens)}</strong>
+              <span class="swap"><span class="swap__a">{t(copy.compress.before)}</span><span class="swap__b">{t(copy.compress.after)}</span></span>
+            </p>
+            <div class="cot__picks" role="group" aria-label={t(copy.compress.examples)}>
+              {traces.map((trace, i) => <button type="button" data-pick aria-pressed={i === 0 ? "true" : "false"}>{t(trace.name)}</button>)}
+            </div>
             <button class="button" type="button" data-compress>
               <span class="swap"><span class="swap__a">{t(copy.compress.press)}</span><span class="swap__b" aria-hidden="true">{t(copy.compress.undo)}</span></span>
             </button>
-            <p class="small">{t(copy.compress.scale)}</p>
           </div>
-          <table>
-            <caption>{t(copy.compress.table)}</caption>
-            <thead><tr><td></td><th scope="col">{t(copy.compress.base)}</th><th scope="col">{t(copy.compress.ours)}</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">HumanEval+</th><td>{lang === "pt" ? "90,2%" : "90.2%"}</td><td>{lang === "pt" ? "91,5%" : "91.5%"}</td></tr>
-              <tr><th scope="row">MBPP+</th><td>{lang === "pt" ? "78,6%" : "78.6%"}</td><td>{lang === "pt" ? "78,6%" : "78.6%"}</td></tr>
-            </tbody>
-          </table>
-          <div>
-            <p class="small">{t(copy.compress.note)}</p>
-            <a class="link" href={links.dory}>{t(copy.compress.link)}</a>
+          <div class="cot__field" data-field></div>
+          <div class="cot__foot" data-foot>
+            <p>{t(copy.compress.text)}</p>
+            <table>
+              <caption>{t(copy.compress.table)}</caption>
+              <thead><tr><td></td><th scope="col">{t(copy.compress.base)}</th><th scope="col">{t(copy.compress.ours)}</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">HumanEval+</th><td>{lang === "pt" ? "90,2%" : "90.2%"}</td><td>{lang === "pt" ? "91,5%" : "91.5%"}</td></tr>
+                <tr><th scope="row">MBPP+</th><td>{lang === "pt" ? "78,6%" : "78.6%"}</td><td>{lang === "pt" ? "78,6%" : "78.6%"}</td></tr>
+              </tbody>
+            </table>
+            <div>
+              <p class="small" data-note>{t(copy.compress.note)}</p>
+              <a class="link" href={links.dory}>{t(copy.compress.link)}</a>
+            </div>
           </div>
         </div>
+        <script is:inline type="application/json" data-traces set:html={JSON.stringify(traces.map(({ base, ours }) => ({ base, ours }))).replace(/</g, "\\u003c")} />
       </section>
 
-      <section class="work" id="work" data-hole="work" data-work>
+      <div class="cot__full">
+        <p class="cot__how">{t(copy.compress.how)}</p>
+        <p class="cot__note">{t(copy.compress.text)} <span data-note-extra>{t(copy.compress.note)}</span></p>
+        {traces.map((trace, i) => (
+          <details data-full hidden={i > 0}>
+            <summary>{t(copy.compress.read)}: {t(trace.name)}</summary>
+            <p class="small">{t(trace.task)}</p>
+            <div lang="en">
+              <div><h3 lang={lang === "pt" ? "pt-BR" : "en"}>{t(copy.compress.base)}, {number.format(trace.base.tokens)} tokens</h3><p>{trace.base.text}</p></div>
+              <div><h3 lang={lang === "pt" ? "pt-BR" : "en"}>{t(copy.compress.ours)}, {number.format(trace.ours.tokens)} tokens</h3><p>{trace.ours.text}</p></div>
+            </div>
+          </details>
+        ))}
+      </div>
+
+      <section class="work" id="work" data-hole="work" data-work style={`--count:${projects.length}`}>
+        <div class="work__pin" data-pin>
         <h2>{t(copy.work.title)}</h2>
         <div class="work__grid">
           <ol>
@@ -129,10 +157,11 @@ const nav = ["work", "atlantic", "path", "contact"] as const;
               <div class="panel" data-panel>
                 {project.image
                   ? <img src={project.image.src} alt="" loading="lazy" width="1600" height="1000" />
-                  : <div class="panel__figure"><strong>{t(project.figure?.value ?? { pt: project.title, en: project.title })}</strong><span>{project.figure ? t(project.figure.label) : t(project.tag)}</span></div>}
+                  : <div class="panel__figure"><b>{project.title}</b><strong>{t(project.figure?.value ?? { pt: project.title, en: project.title })}</strong><span>{project.figure ? t(project.figure.label) : t(project.tag)}</span></div>}
               </div>
             ))}
           </div>
+        </div>
         </div>
       </section>
 
@@ -167,6 +196,8 @@ const nav = ["work", "atlantic", "path", "contact"] as const;
           ))}
         </ul>
       </section>
+
+      <div class="dive" data-hole="dive" aria-hidden="true"></div>
 
       <section class="contact" id="contact" data-hole="end">
         <div>

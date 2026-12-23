@@ -1,16 +1,24 @@
 import { startHeadline } from "./headline";
 import { startHole } from "./hole";
-import { startTokens } from "./tokens";
+import { startCot } from "./cot";
+import { startOrbit } from "./orbit";
+import { startPlunge } from "./plunge";
+import { reducedMotion } from "./util";
 import { startWater } from "./water";
 
 const one = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector);
 
 const hole = one<HTMLCanvasElement>("#hole");
-if (hole) startHole(hole);
+const live = hole !== null && startHole(hole);
 const heading = one("[data-headline]");
 if (heading) startHeadline(heading);
-const tokens = one("[data-tokens]");
-if (tokens) startTokens(tokens);
+/* The three scroll scenes. Without motion, or without the hole, the same content sits on the page as plain sections. */
+const scenes = live && !reducedMotion();
+if (!scenes) delete document.documentElement.dataset.motion;
+const hero = one("[data-hero]");
+if (hero && scenes) startPlunge(hero);
+const cot = one("[data-cot]");
+if (cot && scenes) startCot(cot);
 const water = one("[data-water]");
 if (water) startWater(water);
 
@@ -54,7 +62,8 @@ if (menu) {
 
 /* The project under the pointer, the keyboard or the middle of the screen takes the stage. */
 const work = one("[data-work]");
-if (work) {
+if (work && scenes) startOrbit(work);
+else if (work) {
   const rows = [...work.querySelectorAll<HTMLElement>("[data-project]")];
   const panels = [...work.querySelectorAll<HTMLElement>("[data-panel]")];
   let active = -1;
@@ -86,6 +95,10 @@ if (work) {
   addEventListener("scroll", () => pick(nearest()), { passive: true });
   pick(0);
 }
+
+/* The menu steps back while the camera flies past the hole. */
+const dive = one(".dive");
+if (dive) new IntersectionObserver(([entry]) => document.documentElement.toggleAttribute("data-dive", entry!.isIntersecting), { rootMargin: "-45% 0px" }).observe(dive);
 
 document.querySelectorAll<HTMLAnchorElement>("[data-lang-switch]").forEach((link) =>
   link.addEventListener("click", () => sessionStorage.setItem("y", String(scrollY / document.body.scrollHeight))));
